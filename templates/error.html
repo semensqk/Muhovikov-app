@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Ошибка{% endblock %}
+{% block content %}
+{% if not_found %}
+  <h1>Не найдено</h1>
+  <p>{{ details }}</p>
+  <p><a class="btn" href="{{ url_for('index') }}">На главную</a></p>
+{% else %}
+  <h1>Нет связи с базой данных</h1>
+  <div class="card">
+    <p>Приложению не удалось подключиться к PostgreSQL. Проверьте:</p>
+    <ul>
+      <li>запущен ли сервер PostgreSQL;</li>
+      <li>создана ли база <code>mukhovikov</code> и выполнены ли скрипты из папки <code>sql</code>;</li>
+      <li>верны ли хост, порт, пользователь и пароль в файле <code>.env</code>.</li>
+    </ul>
+    <p class="note">Техническое сообщение: {{ details }}</p>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Заказ № {{ o.id }}{% endblock %}
+{% block content %}
+{% set back = url_for('order_detail', order_id=o.id) %}
+<div class="head">
+  <h1>Гостевой счёт, заказ № {{ o.id }}</h1>
+  <div>
+    <a class="btn ghost" href="{{ url_for('row_edit', name='orders', row_id=o.id, next=back) }}">Изменить заказ</a>
+    <a class="btn ghost" href="{{ url_for('row_list', name='orders') }}">К списку заказов</a>
+  </div>
+</div>
+
+<div class="card info">
+  <div><span>Дата и время</span><b>{{ o.created_at|fmt }}</b></div>
+  <div><span>Стол</span><b>№ {{ o.table_number }} ({{ o.zone }})</b></div>
+  <div><span>Гостей</span><b>{{ o.guests_count }}</b></div>
+  <div><span>Официант</span><b>{{ o.employee }}</b></div>
+  <div><span>Клиент</span><b>{{ o.customer|fmt }}{% if o.level_name %} ({{ o.level_name }}){% endif %}</b></div>
+  <div><span>Оплата</span><b>{{ o.payment_method }}</b></div>
+</div>
+
+<div class="head">
+  <h2>Позиции заказа</h2>
+  <a class="btn" href="{{ url_for('row_new', name='order_items', order_id=o.id, next=back) }}">+ Добавить позицию</a>
+</div>
+{% if items %}
+<table class="data">
+  <thead><tr><th>Блюдо</th><th>Кол-во</th><th>Цена, ₽</th><th>Сумма, ₽</th><th class="act">Действия</th></tr></thead>
+  <tbody>
+    {% for i in items %}
+    <tr>
+      <td>{{ i.dish }}</td><td>{{ i.quantity }}</td><td>{{ i.unit_price }}</td><td>{{ i.line_sum }}</td>
+      <td class="act">
+        <a href="{{ url_for('row_edit', name='order_items', row_id=i.id, next=back) }}">Изменить</a>
+        <form method="post" action="{{ url_for('row_delete', name='order_items', row_id=i.id) }}"
+              onsubmit="return confirm('Удалить позицию?');">
+          <input type="hidden" name="next" value="{{ back }}">
+          <button type="submit" class="link danger">Удалить</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">В заказе пока нет позиций.</p>
+{% endif %}
+
+<div class="card totals">
+  <div><span>Сумма блюд</span><b>{{ totals.items_sum }} ₽</b></div>
+  <div><span>Скидка{% if o.discount_percent %} ({{ '%g'|format(o.discount_percent|float) }}%){% endif %}</span><b>- {{ totals.discount }} ₽</b></div>
+  <div><span>Сервисный сбор</span><b>{{ totals.service_fee }} ₽</b></div>
+  <div class="total"><span>К оплате</span><b>{{ totals.total }} ₽</b></div>
+  <div class="muted"><span>Чаевые (в итог не входят)</span><b>{{ o.tip }} ₽</b></div>
+</div>
+{% endblock %}

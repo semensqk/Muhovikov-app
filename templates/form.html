@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Изменение' if row_id else 'Добавление' }}: {{ t.title }}{% endblock %}
+{% block content %}
+<h1>{{ 'Изменить ' ~ t.one ~ ' № ' ~ row_id if row_id else 'Добавить ' ~ t.one }}</h1>
+<form method="post" class="card form" novalidate>
+  {% if nxt %}<input type="hidden" name="next" value="{{ nxt }}">{% endif %}
+  {% for f in fields %}
+    <label>
+      <span>{{ f.label }}{% if f.required %} <b class="req">*</b>{% endif %}</span>
+      {% if f.kind in ('fk', 'choice') %}
+        <select name="{{ f.name }}">
+          <option value="">{{ '- выберите -' if f.required else '- не выбрано -' }}</option>
+          {% for val, lab in f.options %}
+            <option value="{{ val }}" {% if f.value|string == val|string %}selected{% endif %}>{{ lab }}</option>
+          {% endfor %}
+        </select>
+      {% elif f.kind == 'datetime' %}
+        <input type="datetime-local" name="{{ f.name }}" value="{{ f.value }}">
+      {% elif f.kind == 'number' %}
+        <input type="number" step="{{ f.step or '0.01' }}" name="{{ f.name }}" value="{{ f.value }}">
+      {% elif f.kind == 'int' %}
+        <input type="number" step="1" name="{{ f.name }}" value="{{ f.value }}">
+      {% else %}
+        <input type="text" name="{{ f.name }}" value="{{ f.value }}">
+      {% endif %}
+      {% if f.hint %}<small>{{ f.hint }}</small>{% endif %}
+    </label>
+  {% endfor %}
+  <div class="actions">
+    <button type="submit" class="btn">Сохранить</button>
+    <a class="btn ghost" href="{{ nxt or url_for('row_list', name=name) }}">Отмена</a>
+  </div>
+  <p class="note">* - обязательное поле. Данные проверяет база данных: если запись не проходит ограничения, она не сохраняется.</p>
+</form>
+{% endblock %}

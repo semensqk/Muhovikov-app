@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<h1>База данных ресторана «Муховиков»</h1>
+<p class="lead">Выберите таблицу. В каждой можно просматривать, добавлять, изменять и удалять записи.</p>
+<div class="cards">
+  {% for key, tdef in nav_tables.items() %}
+    <div class="card">
+      <h2>{{ tdef.title }}</h2>
+      <p>{{ tdef.desc }}</p>
+      <p class="count">Записей: <b>{{ counts[key] }}</b></p>
+      <div class="actions">
+        <a class="btn" href="{{ url_for('row_list', name=key) }}">Открыть</a>
+        <a class="btn ghost" href="{{ url_for('row_new', name=key) }}">Добавить</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
